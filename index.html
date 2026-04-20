@@ -31,14 +31,16 @@
     <style>
         /* Define CSS variables for colors */
         :root {
-            --md-sys-color-primary: #0b57d0; /* Light mode primary */
+            --md-sys-color-primary: #0b57d0; /* Light mode primary (RGB: 11, 87, 208) */
             --md-sys-color-on-primary-container: #041e49;
             --md-sys-color-primary-container: #d3e3fd;
+            --md-sys-color-outline: #747775;
         }
         .dark {
-            --md-sys-color-primary: #a8c7fa; /* Dark mode primary */
+            --md-sys-color-primary: #a8c7fa; /* Dark mode primary (RGB: 168, 199, 250) */
             --md-sys-color-on-primary-container: #c2e7ff;
             --md-sys-color-primary-container: #004a77;
+            --md-sys-color-outline: #8e918f;
         }
 
         body {
@@ -132,14 +134,9 @@
         body.text-size-md #output-text { font-size: 1.375rem; line-height: 1.6; }
         body.text-size-lg #output-text { font-size: 1.75rem; line-height: 1.4; }
 
-        /* Mic Pulse Animation for Live Recognition */
-        @keyframes ping-slow {
-            0% { transform: scale(0.6); opacity: 0.8; }
-            100% { transform: scale(1.5); opacity: 0; }
-        }
-        .animate-ping-slow {
-            animation: ping-slow 2.5s cubic-bezier(0, 0, 0.2, 1) infinite;
-        }
+        /* Custom style for Voice Modal transition (Bottom Sheet) */
+        .modal-enter-active { transition: opacity 0.3s; }
+        #voice-modal { transition: transform 0.3s ease-out, opacity 0.3s; } 
 
         /* Toast Color Update */
         #toast {
@@ -155,9 +152,99 @@
         .nav-item:not(.active) .nav-pill { color: #747775; }
         .dark .nav-item:not(.active) .nav-pill { color: #8e918f; }
 
-        /* Custom style for Bottom Sheet Voice Modal transition */
-        .modal-enter-active { transition: opacity 0.3s; }
-        #voice-modal { transition: transform 0.3s ease-out, opacity 0.3s; }
+        /* --- Google-Style Mic Listening Animation (3 Pulses) --- */
+        /* Reduced the max spread from 32px to 24px and intermediate step from 16px to 12px for a tighter pulse. */
+        @keyframes subtle-ring {
+            0% { 
+                box-shadow: 
+                    0 0 0 0 rgba(11, 87, 208, 0.7),  /* Pulse 1: Start (strong) */
+                    0 0 0 0 rgba(11, 87, 208, 0.7),  /* Pulse 2: Start (hidden) */
+                    0 0 0 0 rgba(11, 87, 208, 0.7);  /* Pulse 3: Start (hidden) */
+            }
+            
+            25% { 
+                /* P2 starts, P1 is mid-way */
+                box-shadow: 
+                    0 0 0 12px rgba(11, 87, 208, 0.5), /* P1: Expanding (Reduced spread) */
+                    0 0 0 0 rgba(11, 87, 208, 0.7),  /* P2: Start */
+                    0 0 0 0 rgba(11, 87, 208, 0.7);  /* P3: Hidden */
+            }
+            
+            50% { 
+                /* P3 starts, P2 is mid-way, P1 is fading */
+                box-shadow: 
+                    0 0 0 24px rgba(11, 87, 208, 0),    /* P1: Fade out (Reduced spread) */
+                    0 0 0 12px rgba(11, 87, 208, 0.5), /* P2: Expanding (Reduced spread) */
+                    0 0 0 0 rgba(11, 87, 208, 0.7);  /* P3: Start */
+            }
+            
+            75% { 
+                /* P3 is mid-way, P2 is fading */
+                box-shadow: 
+                    0 0 0 24px rgba(11, 87, 208, 0),    /* P1: Done (Reduced spread) */
+                    0 0 0 24px rgba(11, 87, 208, 0),    /* P2: Done (Reduced spread) */
+                    0 0 0 12px rgba(11, 87, 208, 0.5); /* P3: Expanding (Reduced spread) */
+            }
+            
+            100% { 
+                /* All pulses done/faded */
+                box-shadow: 
+                    0 0 0 24px rgba(11, 87, 208, 0),    /* P1: Done (Reduced spread) */
+                    0 0 0 24px rgba(11, 87, 208, 0),    /* P2: Done (Reduced spread) */
+                    0 0 0 24px rgba(11, 87, 208, 0);    /* P3: Done (Reduced spread) */
+            }
+        }
+
+        /* Dark Mode Animation (using Dark Primary Color RGB: 168, 199, 250) */
+        @keyframes subtle-ring-dark {
+            0% { 
+                box-shadow: 
+                    0 0 0 0 rgba(168, 199, 250, 0.7),
+                    0 0 0 0 rgba(168, 199, 250, 0.7),
+                    0 0 0 0 rgba(168, 199, 250, 0.7);
+            }
+            25% { 
+                box-shadow: 
+                    0 0 0 12px rgba(168, 199, 250, 0.5), /* Reduced spread */
+                    0 0 0 0 rgba(168, 199, 250, 0.7),
+                    0 0 0 0 rgba(168, 199, 250, 0.7);
+            }
+            50% { 
+                box-shadow: 
+                    0 0 0 24px rgba(168, 199, 250, 0), /* Reduced spread */
+                    0 0 0 12px rgba(168, 199, 250, 0.5), /* Reduced spread */
+                    0 0 0 0 rgba(168, 199, 250, 0.7);
+            }
+            75% { 
+                box-shadow: 
+                    0 0 0 24px rgba(168, 199, 250, 0), /* Reduced spread */
+                    0 0 0 24px rgba(168, 199, 250, 0), /* Reduced spread */
+                    0 0 0 12px rgba(168, 199, 250, 0.5); /* Reduced spread */
+            }
+            100% { 
+                box-shadow: 
+                    0 0 0 24px rgba(168, 199, 250, 0), /* Reduced spread */
+                    0 0 0 24px rgba(168, 199, 250, 0), /* Reduced spread */
+                    0 0 0 24px rgba(168, 199, 250, 0); /* Reduced spread */
+            }
+        }
+
+        .listening-mic {
+            /* Apply 3-pulse animation over 2.5 seconds */
+            animation: subtle-ring 2.5s infinite linear; 
+            box-shadow: 0 0 0 0 var(--md-sys-color-primary); /* Base shadow must be defined here */
+        }
+        .dark .listening-mic {
+             animation: subtle-ring-dark 2.5s infinite linear;
+             box-shadow: 0 0 0 0 var(--md-sys-color-primary);
+        }
+
+        /* Set base box-shadow for mic button (no animation initially) */
+        #mic-active-visual {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2); /* Base shadow */
+            transition: box-shadow 0.1s ease-out;
+        }
+
     </style>
 </head>
 <body class="bg-white dark:bg-[#121212] text-[#1f1f1f] dark:text-[#e3e3e3]">
@@ -348,7 +435,7 @@
                 <!-- About -->
                 <div class="text-center mt-8 text-xs text-gray-400">
                     <p>Translate Pro v2.1</p>
-                    <p>Powered by Tabib Imran</p>
+                    <p>Powered by Tabib Imran </p>
                 </div>
             </div>
         </div>
@@ -390,32 +477,43 @@
         <div class="flex-1 overflow-y-auto p-2 no-scrollbar" id="lang-list"></div>
     </div>
 
-    <!-- Live Voice Recognition Modal (Reverted to Bottom Sheet) -->
-    <!-- Backdrop has NO onclick now to prevent manual close, recognition.onend handles closure -->
-    <div id="voice-modal-backdrop" class="fixed inset-0 z-50 flex items-end justify-center bg-black/60 hidden opacity-0 modal-enter-active">
-        <div id="voice-modal" class="bg-white dark:bg-[#1e1e1e] rounded-t-[28px] w-full max-w-md max-h-[90vh] shadow-2xl flex flex-col transform translate-y-full" onclick="event.stopPropagation()">
+    <!-- Live Voice Recognition Modal (Bottom Sheet Design with new Pulse Animation) -->
+    <div id="voice-modal-backdrop" class="fixed inset-0 z-50 flex items-end justify-center bg-black/60 hidden opacity-0 modal-enter-active" onclick="toggleVoiceRecognition()">
+        <div id="voice-modal" class="bg-white dark:bg-[#1e1e1e] rounded-t-[28px] w-full max-w-lg p-8 shadow-2xl flex flex-col items-center gap-8 transform translate-y-full" onclick="event.stopPropagation()">
             
-            <!-- Microphone Button -->
-            <div class="flex justify-center items-center pt-12 pb-2 shrink-0">
-                <!-- User can click this button to STOP listening manually (re-triggers toggleVoiceRecognition) -->
-                <div id="mic-active-visual" class="relative w-16 h-16 rounded-full bg-primary dark:bg-primary-dark flex items-center justify-center transition-all duration-300 shadow-xl cursor-pointer" onclick="toggleVoiceRecognition()">
-                    <span id="modal-mic-icon" class="material-symbols-rounded text-white dark:text-[#121212] text-3xl">mic</span>
-                    <div id="mic-pulse-ring" class="absolute inset-0 border-4 border-primary dark:border-primary-dark rounded-full opacity-50 animate-ping-slow hidden"></div>
+            <!-- Mic Pulse Visual Container: Removed extra pulse rings, now a simple container -->
+            <div class="relative w-full flex items-center justify-center">
+                
+                <!-- Main Mic Icon (The solid center) - w-20 h-20 (80px) -->
+                <!-- The new 'listening-mic' class applies the triple ripple effect via box-shadow animation -->
+                <div id="mic-active-visual" class="relative z-10 bg-primary dark:bg-primary-dark w-20 h-20 rounded-full flex items-center justify-center shadow-lg text-white dark:text-[#121212]">
+                    <span class="material-symbols-rounded text-4xl" style="font-variation-settings: 'FILL' 1;">mic</span>
                 </div>
             </div>
-
-            <!-- Live Transcript Area (Adjusted for better flow - placed below mic) -->
-            <!-- Use flex-none to respect content height and flow to the next element (Cancel button) -->
-            <div class="flex-none px-6 overflow-y-auto min-h-[100px] max-h-[300px] no-scrollbar pt-4">
-                <div id="live-transcript" class="text-3xl text-[#1f1f1f] dark:text-white font-normal leading-relaxed text-center min-h-[40px]">
+            
+            <!-- Transcript and Status -->
+            <div id="live-transcript-container" class="w-full text-center min-h-[50px] px-4">
+                <div id="live-transcript" class="text-3xl text-[#1f1f1f] dark:text-white font-normal leading-relaxed">
                     <span class="text-[#999] dark:text-[#666]">Listening...</span>
                 </div>
             </div>
 
-            <!-- Cancel Button (FILLED NEUTRAL BUTTON) -->
-            <div class="flex-none flex justify-center py-6">
-                <button onclick="cancelVoiceRecognition()" class="px-6 py-2 rounded-full border border-[var(--md-sys-color-outline)] text-[#444746] font-medium hover:bg-[var(--md-sys-color-surface)] ripple">Cancel</button>
-            </div>
+            <!-- Done/Stop Button (This stops recognition and triggers translation) -->
+            <button id="btn-done-voice" 
+                class="
+                    ripple 
+                    bg-gray-200 dark:bg-[#333] 
+                    text-[#1f1f1f] dark:text-[#e3e3e3] 
+                    font-medium 
+                    px-8 py-3 
+                    rounded-full 
+                    hover:bg-gray-300 dark:hover:bg-[#444]
+                    transition-colors 
+                    text-base
+                " 
+                onclick="toggleVoiceRecognition()">
+                Done
+            </button>
         </div>
     </div>
 
@@ -425,7 +523,7 @@
 
     <script>
         // API Configuration
-        const apiKey = ""; 
+        const apiKey = "AIzaSyCxiB1QN3fpA81vXC8-BPjJxd8fnRs85Sw"; 
         const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
         
         // Supported Languages
@@ -442,6 +540,30 @@
             "ta": "Tamil", "te": "Telugu", "th": "Thai", "tr": "Turkish", "uk": "Ukrainian", "ur": "Urdu", 
             "vi": "Vietnamese", "cy": "Welsh", "xh": "Xhosa", "yi": "Yiddish", "zu": "Zulu"
         };
+        
+        // Map language codes to BCP-47 dialect codes required by webkitSpeechRecognition for better accuracy.
+        // If a language is not specified here, the generic two-letter code is used as a fallback.
+        const VOICE_LANG_MAP = {
+            "af": "af-ZA", "sq": "sq-AL", "ar": "ar-SA", "hy": "hy-AM", "bn": "bn-IN", // Using bn-IN for Bangla
+            "bs": "bs-BA", "ca": "ca-ES", "hr": "hr-HR", "cs": "cs-CZ", "da": "da-DK", 
+            "nl": "nl-NL", "en": "en-US", "eo": "eo-EO", "et": "et-EE", "tl": "fil-PH", 
+            "fi": "fi-FI", "fr": "fr-FR", "de": "de-DE", "el": "el-GR", "gu": "gu-IN", 
+            "ht": "ht-HT", "ha": "ha-NG", "hi": "hi-IN", "hu": "hu-HU", "is": "is-IS", 
+            "id": "id-ID", "it": "it-IT", "ja": "ja-JP", "jw": "jv-ID", "kn": "kn-IN", 
+            "km": "km-KH", "ko": "ko-KR", "la": "la-LA", "lv": "lv-LV", "mk": "mk-MK", 
+            "ms": "ms-MY", "ml": "ml-IN", "mr": "mr-IN", "my": "my-MM", "ne": "ne-NP", 
+            "no": "nb-NO", "pl": "pl-PL", "pt": "pt-BR", "pa": "pa-IN", "ro": "ro-RO", 
+            "ru": "ru-RU", "sr": "sr-RS", "si": "si-LK", "sk": "sk-SK", "es": "es-ES", 
+            "su": "su-ID", "sw": "sw-TZ", "sv": "sv-SE", "ta": "ta-IN", "te": "te-IN", 
+            "th": "th-TH", "tr": "tr-TR", "uk": "uk-UA", "ur": "ur-PK", "vi": "vi-VN", 
+            "cy": "cy-GB", "xh": "xh-ZA", "yi": "yi-001", "zu": "zu-ZA"
+        };
+
+        // Function to map the simple code to a dialect code for the Speech API
+        const getVoiceLangCode = (code) => {
+            return VOICE_LANG_MAP[code] || code; // Fallback to the code itself if not mapped
+        }
+
 
         // Application State (Loading persisted settings)
         const state = {
@@ -455,6 +577,8 @@
             fontSize: localStorage.getItem('font_size') || 'md',
             originalInputOnMicStart: '', // Store text before starting voice recognition
             isListening: false,
+            // ID for concurrency control
+            latestRequestId: 0, 
         };
 
         // JSON Schema for Dictionary Structured Output
@@ -480,8 +604,9 @@
             btnSwap: $('btn-swap'), swapIcon: $('swap-icon'), btnShare: $('btn-share'),
             btnSource: $('btn-lang-source'), btnTarget: $('btn-lang-target'),
             themeToggle: $('theme-toggle'), ttsSlider: $('tts-speed'),
-            micIcon: $('mic-icon'), modalMicIcon: $('modal-mic-icon'), micPulse: $('mic-pulse-ring'),
-            liveTranscript: $('live-transcript')
+            micIcon: $('mic-icon'), 
+            liveTranscript: $('live-transcript'),
+            micActiveVisual: $('mic-active-visual'), // Reference to the mic button in the modal
         };
 
         // --- Utility Functions ---
@@ -502,7 +627,7 @@
             applyFontSize();
             updateSettingsUI(); 
             updateLangUI(); 
-            initVoice(); 
+            initVoice(); // Initialize voice recognition
             checkInputState();
             clearDict(); 
             autoGrow(els.input);
@@ -571,7 +696,12 @@
             checkInputState();
             clearTimeout(state.typingTimer);
             if(!text.trim()) { resetUI(); return; }
-            state.typingTimer = setTimeout(() => runTranslate(text), 800);
+
+            // NEW: Generate request ID to control concurrency
+            const requestId = Date.now();
+            state.latestRequestId = requestId;
+
+            state.typingTimer = setTimeout(() => runTranslate(text, requestId), 800);
         });
 
         function resetUI() {
@@ -583,7 +713,13 @@
             checkBookmarkStatus();
         }
 
-        async function runTranslate(text) {
+        async function runTranslate(text, requestId) {
+            // CONCURRENCY CHECK 1: If a newer request has already started, ignore this one immediately.
+            if (requestId !== state.latestRequestId) {
+                console.log(`Skipping outdated translation request: ${requestId}`);
+                return;
+            }
+
             const trimmed = text.trim();
             const isSingleWordForDict = trimmed.split(/\s+/).length === 1 && state.source !== 'auto'; 
 
@@ -613,6 +749,12 @@
 
             const translated = await transPromise;
             
+            // CONCURRENCY CHECK 2: After awaiting API call, check again if a newer request has started.
+            if (requestId !== state.latestRequestId) {
+                console.log(`Skipping outdated translation result after fetch: ${requestId}`);
+                return;
+            }
+
             // UI Teardown after Translation (Main Translation)
             els.skeleton.classList.add('hidden');
             els.output.classList.remove('hidden');
@@ -626,6 +768,12 @@
 
             // Handle Dictionary
             const dictData = await dictPromise;
+
+            // CONCURRENCY CHECK 3: Before updating dictionary UI, check request ID.
+            if (requestId !== state.latestRequestId) {
+                console.log(`Skipping outdated dictionary result: ${requestId}`);
+                return;
+            }
             
             // DICTIONARY SKELETON STOP
             els.dictSkeleton.classList.add('hidden'); // Hide skeleton
@@ -728,8 +876,28 @@
         }
 
         // --- Actions ---
-        window.searchWord = (word) => { els.input.value = word; autoGrow(els.input); checkInputState(); runTranslate(word); };
-        els.btnPaste.addEventListener('click', async () => { vibrate(); const text = await navigator.clipboard.readText(); if(text) { els.input.value = text; autoGrow(els.input); checkInputState(); runTranslate(text); } });
+        window.searchWord = (word) => { 
+            els.input.value = word; 
+            autoGrow(els.input); 
+            checkInputState(); 
+            // NEW: Generate request ID for immediate actions too
+            const requestId = Date.now();
+            state.latestRequestId = requestId;
+            runTranslate(word, requestId); 
+        };
+        els.btnPaste.addEventListener('click', async () => { 
+            vibrate(); 
+            const text = await navigator.clipboard.readText(); 
+            if(text) { 
+                els.input.value = text; 
+                autoGrow(els.input); 
+                checkInputState(); 
+                // NEW: Generate request ID
+                const requestId = Date.now();
+                state.latestRequestId = requestId;
+                runTranslate(text, requestId); 
+            } 
+        });
         els.btnClear.addEventListener('click', () => { els.input.value = ''; els.input.focus(); autoGrow(els.input); checkInputState(); resetUI(); });
         
         $('btn-copy').addEventListener('click', () => { 
@@ -766,7 +934,10 @@
                 els.input.value = els.output.textContent;
                 els.output.textContent = temp;
                 autoGrow(els.input);
-                runTranslate(els.input.value);
+                // NEW: Generate request ID
+                const requestId = Date.now();
+                state.latestRequestId = requestId;
+                runTranslate(els.input.value, requestId);
             }
             updateLangUI();
         });
@@ -803,7 +974,8 @@
             
             // Render All Languages
             const filteredLangs = Object.entries(LANGUAGES).filter(([, name]) => name.toLowerCase().includes(filter.toLowerCase()));
-            filteredLangs.forEach(([code, name]) => renderLangItem(code, name, container));
+            // FIX: The third argument here must be 'list', not 'container'
+            filteredLangs.forEach(([code, name]) => renderLangItem(code, name, list)); 
         }
 
         function renderLangItem(code, name, container) {
@@ -825,7 +997,13 @@
                     state.recentLangs = [code, ...state.recentLangs.filter(c => c !== code)].slice(0, 3);
                     localStorage.setItem('recent_langs', JSON.stringify(state.recentLangs));
                 }
-                updateLangUI(); if(els.input.value) runTranslate(els.input.value);
+                updateLangUI(); 
+                if(els.input.value) {
+                    // NEW: Generate request ID
+                    const requestId = Date.now();
+                    state.latestRequestId = requestId;
+                    runTranslate(els.input.value, requestId);
+                }
                 closeSheet(); 
             };
             container.appendChild(item);
@@ -890,9 +1068,13 @@
         // Function to handle the UI transition (closing the modal)
         function closeVoiceModal() {
             els.voiceBackdrop.classList.add('opacity-0'); 
-            els.voiceModal.classList.add('translate-y-full'); 
-            els.micPulse.classList.add('hidden'); // Ensure pulse stops
+            // Bottom sheet transition: slide down
+            els.voiceModal.classList.add('translate-y-full');
+            
             els.micIcon.textContent = 'mic'; // Reset main mic icon
+            
+            // Remove the animation class
+            els.micActiveVisual.classList.remove('listening-mic');
             
             // Hide the backdrop fully after the transition
             setTimeout(() => {
@@ -903,12 +1085,6 @@
 
         // Function called when recognition naturally ends or is aborted
         function handleRecognitionEnd() {
-            // Check if recognition is still active (this happens immediately on error/abort)
-            if (state.recognition && state.isListening) {
-                // Since we're in onend, the recognition process has technically finished or stopped.
-                // We just need to check the result.
-            }
-            
             closeVoiceModal(); // Close the modal immediately
 
             const currentInput = els.input.value.trim();
@@ -916,8 +1092,8 @@
 
             // Auto-translate logic: If the transcription resulted in *new* text.
             if (currentInput.length > 0 && currentInput !== originalInput) {
-                // Use a small delay to ensure the UI has time to close before running the API call
-                setTimeout(() => runTranslate(currentInput), 100); 
+                // The 'input' event was already dispatched in onresult, which started the debounce translation.
+                // We just ensure the process is allowed to finish.
             } else if (currentInput.length === 0) {
                  // If the mic session resulted in no text, clear input and reset UI.
                 els.input.value = '';
@@ -928,23 +1104,32 @@
         }
         
         function initVoice() {
-            if (!('webkitSpeechRecognition' in window)) { $('btn-mic').classList.add('hidden'); return; }
+            if (!('webkitSpeechRecognition' in window)) { 
+                $('btn-mic').classList.add('hidden');
+                console.warn("Speech Recognition API (webkitSpeechRecognition) not found. Mic button is hidden.");
+                return;
+            }
             state.recognition = new webkitSpeechRecognition(); 
             state.recognition.interimResults = true; // Get live, partial results
-            state.recognition.continuous = false; // <<< CRITICAL FIX: Set to FALSE for auto-translate after pause
+            state.recognition.continuous = false; // Set to FALSE for auto-translate after pause
             
             // Voice Recognition Start
             state.recognition.onstart = () => { 
                 state.isListening = true;
                 state.originalInputOnMicStart = els.input.value; 
-                els.liveTranscript.innerHTML = '<span class="text-[#999] dark:text-[#666]">Listening...</span>';
+                
+                // Add the animation class
+                els.micActiveVisual.classList.add('listening-mic');
+
+                // Initial text is just 'Listening...'
+                els.liveTranscript.innerHTML = '<span class="text-[#999] dark:text-[#666]">Speak now...</span>';
                 
                 // Show modal UI
-                els.micPulse.classList.remove('hidden'); // Show pulse
                 els.micIcon.textContent = 'stop'; // Change main mic icon to stop
                 els.voiceBackdrop.classList.remove('hidden'); 
                 setTimeout(()=> {
                     els.voiceBackdrop.classList.remove('opacity-0'); 
+                    // Slide the bottom sheet up
                     els.voiceModal.classList.remove('translate-y-full'); 
                 }, 10);
             };
@@ -964,35 +1149,59 @@
                 
                 // Display the live transcript with interim results dimmed
                 if (final_transcript || interim_transcript) {
+                    // Update the visible transcript in the modal
                     let display_text = final_transcript + `<span class="opacity-50">${interim_transcript}</span>`;
-                    els.liveTranscript.innerHTML = display_text;
-                }
+                    els.liveTranscript.innerHTML = display_text.charAt(0).toUpperCase() + display_text.slice(1);
 
-                // Update the main input field only with the final text found so far
-                if (final_transcript) {
-                    // This is key: Update input with the final text.
-                    els.input.value = final_transcript.charAt(0).toUpperCase() + final_transcript.slice(1); 
-                    autoGrow(els.input); 
-                    checkInputState(); 
+                    // Update the main input field only with the final text found so far (in case user stops early)
+                    if (final_transcript) {
+                        els.input.value = final_transcript.charAt(0).toUpperCase() + final_transcript.slice(1); 
+                        autoGrow(els.input); 
+                        checkInputState(); 
+                        
+                        // FIX: Manually dispatch the 'input' event to trigger char count update and debounced translation
+                        els.input.dispatchEvent(new Event('input'));
+                    }
                 }
             };
             
-            // Voice Recognition Error
+            // Voice Recognition Error - IMPROVED ERROR HANDLING
             state.recognition.onerror = (e) => {
+                let msg = `Voice Error: ${e.error}`;
+                
+                // Detailed messages for common errors
+                if (e.error === 'not-allowed' || e.error === 'permission-denied') {
+                    msg = "Microphone access denied. Please allow permission in your browser settings and refresh.";
+                } else if (e.error === 'network') {
+                    msg = "Network error. Please check your connection.";
+                } else if (e.error === 'no-speech') {
+                     msg = "No speech detected. Please speak louder.";
+                }
+                
                 console.error('Speech Recognition Error:', e.error);
-                // Errors also trigger onend, but we can log them here for clarity
-                showToast(`Voice Error: ${e.error}`);
+                showToast(msg);
+                
+                // Ensure the modal closes immediately after an error
+                if (state.isListening) { 
+                    handleRecognitionEnd(); 
+                }
             };
             
             // Voice Recognition End (Called naturally after pause or after .abort/.stop)
             state.recognition.onend = () => { 
-                handleRecognitionEnd(); 
+                // Only call handleRecognitionEnd if an error didn't already handle the closure
+                if (state.isListening) {
+                    handleRecognitionEnd(); 
+                }
             };
         }
 
-        // Toggles between start and stop
+        // Toggles between start and stop (Used by main mic button and the new 'Done' button)
         window.toggleVoiceRecognition = () => { 
-            if(!state.recognition) return;
+            if(!state.recognition) {
+                 showToast("Voice recognition not supported.");
+                 return;
+            }
             vibrate();
 
             if (state.isListening) {
@@ -1000,31 +1209,19 @@
                 state.recognition.stop(); 
             } else {
                 // If not listening, start recognition.
-                state.recognition.lang = state.source === 'auto' ? 'en-US' : state.source; 
+                // 1. Get the specific dialect code for the browser's speech recognition API using the map.
+                const langCode = state.source === 'auto' ? 'en-US' : getVoiceLangCode(state.source);
+                state.recognition.lang = langCode; 
                 state.recognition.start(); 
             }
         };
-
-        // Function to manually cancel voice recognition, discarding partial results
-        window.cancelVoiceRecognition = () => {
-            if (!state.recognition || !state.isListening) return;
-            vibrate();
-
-            // 1. Reset input text to the state before listening began, discarding partial transcript.
-            els.input.value = state.originalInputOnMicStart;
-            autoGrow(els.input);
-            checkInputState();
-
-            // 2. Abort recognition. This triggers the 'onend' event immediately,
-            // which then calls handleRecognitionEnd() to close the modal and reset state.
-            state.recognition.abort();
-        }
 
         // TTS
         function speak(txt, lang) {
             if (!txt || !window.speechSynthesis) { showToast("Speech not available"); return; }
             window.speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(txt);
+            // TTS language uses the selected language code. If 'auto', we default to 'en-US'.
             u.lang = lang === 'auto' ? 'en-US' : lang;
             u.rate = state.ttsSpeed; // Using the value from settings
             window.speechSynthesis.speak(u);
