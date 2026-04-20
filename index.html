@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Translate Pro</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0b57d0',
+                        'primary-dark': '#a8c7fa',
+                        surface: '#f0f4f9',
+                        'surface-dark': '#1f1f1f',
+                        container: '#d3e3fd',
+                        'container-dark': '#004a77',
+                        onContainer: '#041e49',
+                        'onContainer-dark': '#c2e7ff',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Material Symbols -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <link href="https://fonts.com/css2?family=Roboto:wght@400;500;700&family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Define CSS variables for colors */
+        :root {
+            --md-sys-color-primary: #0b57d0; /* Light mode primary */
+            --md-sys-color-on-primary-container: #041e49;
+            --md-sys-color-primary-container: #d3e3fd;
+        }
+        .dark {
+            --md-sys-color-primary: #a8c7fa; /* Dark mode primary */
+            --md-sys-color-on-primary-container: #c2e7ff;
+            --md-sys-color-primary-container: #004a77;
+        }
+
+        body {
+            font-family: 'Google Sans', 'Roboto', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* Material Symbols Settings */
+        .material-symbols-rounded {
+          font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+          display: inline-block;
+          line-height: 1;
+          user-select: none;
+          transition: font-variation-settings 0.2s, color 0.2s;
+        }
+
+        /* Animations */
+        .icon-swap-spin { transition: transform 0.4s ease-out; }
+        .icon-swap-spin.rotated { transform: rotate(180deg); }
+
+        .ripple { position: relative; overflow: hidden; transform: translate3d(0, 0, 0); }
+        .ripple::after {
+            content: ""; display: block; position: absolute; width: 100%; height: 100%; top: 0; left: 0;
+            pointer-events: none; background-image: radial-gradient(circle, currentColor 10%, transparent 10.01%);
+            background-repeat: no-repeat; background-position: 50%; transform: scale(10, 10); opacity: 0;
+            transition: transform .5s, opacity 1s;
+        }
+        .ripple:active::after { transform: scale(0, 0); opacity: 0.1; transition: 0s; }
+
+        /* Skeleton Shimmer */
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+        .skeleton {
+            animation: shimmer 2.0s infinite linear; 
+            background: linear-gradient(to right, #e1e1e1 0%, #ffffff 30%, #e1e1e1 60%); 
+            background-size: 1000px 100%;
+        }
+        .dark .skeleton {
+            animation: shimmer 3.0s infinite linear; 
+            background: linear-gradient(to right, #1f1f1f 0%, #4a4a4a 30%, #1f1f1f 60%); 
+        }
+
+        /* Slider Customization */
+        input[type=range] {
+            -webkit-appearance: none; width: 100%; background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%;
+            background: var(--md-sys-color-primary); cursor: pointer; margin-top: -8px; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .dark input[type=range]::-webkit-slider-thumb { background: var(--md-sys-color-primary); }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 4px; cursor: pointer; background: #e1e3e1; border-radius: 2px;
+        }
+        .dark input[type=range]::-webkit-slider-runnable-track { background: #444; }
+
+        /* Hide Scrollbar */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Toggle Switch */
+        .toggle-checkbox {
+            transition: transform 0.3s ease-in-out, border-color 0.3s, background-color 0.3s;
+            left: 0; /* Start position */
+        }
+        .toggle-checkbox:checked {
+            transform: translateX(100%); 
+            border-color: #0b57d0; 
+        }
+        .dark .toggle-checkbox:checked {
+            border-color: #a8c7fa; 
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #0b57d0; 
+        }
+        .dark .toggle-checkbox:checked + .toggle-label {
+            background-color: #a8c7fa; 
+        }
+        
+        /* Font Sizes */
+        body.text-size-sm #output-text { font-size: 1rem; line-height: 1.5; }
+        body.text-size-md #output-text { font-size: 1.375rem; line-height: 1.6; }
+        body.text-size-lg #output-text { font-size: 1.75rem; line-height: 1.4; }
+
+        /* Mic Pulse Animation for Live Recognition */
+        @keyframes ping-slow {
+            0% { transform: scale(0.6); opacity: 0.8; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+        .animate-ping-slow {
+            animation: ping-slow 2.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+
+        /* Toast Color Update */
+        #toast {
+            background-color: #333; /* Dark background */
+            color: #fff; /* Light text */
+        }
+        .dark #toast {
+            background-color: #eee; /* Light background */
+            color: #111; /* Dark text */
+        }
+        .nav-item.active .nav-pill { background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+        .dark .nav-item.active .nav-pill { background-color: var(--md-sys-color-primary-container); color: var(--md-sys-color-on-primary-container); }
+        .nav-item:not(.active) .nav-pill { color: #747775; }
+        .dark .nav-item:not(.active) .nav-pill { color: #8e918f; }
+
+        /* Custom style for Bottom Sheet Voice Modal transition */
+        .modal-enter-active { transition: opacity 0.3s; }
+        #voice-modal { transition: transform 0.3s ease-out, opacity 0.3s; }
+    </style>
+</head>
+<body class="bg-white dark:bg-[#121212] text-[#1f1f1f] dark:text-[#e3e3e3]">
+
+    <!-- Header -->
+    <header class="flex-none pt-6 pb-4 px-4 z-10 bg-white dark:bg-[#121212] transition-colors">
+        <div class="flex items-center justify-between bg-surface dark:bg-[#1e1e1e] rounded-full p-1 pl-4 pr-4 h-14 shadow-sm border border-transparent dark:border-[#333] transition-colors">
+            <button id="btn-lang-source" class="ripple flex-1 text-center text-sm font-medium text-primary dark:text-primary-dark py-2 rounded-full truncate" onclick="vibrate(); openSheet('source')">English</button>
+            
+            <button id="btn-swap" class="ripple w-10 h-10 rounded-full flex items-center justify-center text-[#747775] dark:text-[#a0a0a0] hover:bg-white dark:hover:bg-[#2c2c2c] transition-all mx-1" onclick="vibrate()">
+                <span id="swap-icon" class="material-symbols-rounded text-xl icon-swap-spin">sync_alt</span>
+            </button>
+            
+            <button id="btn-lang-target" class="ripple flex-1 text-center text-sm font-medium text-primary dark:text-primary-dark py-2 rounded-full truncate" onclick="vibrate(); openSheet('target')">Bangla</button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 relative overflow-hidden">
+        
+        <!-- Tab: Translate -->
+        <div id="tab-translate" class="flex flex-col h-full overflow-y-auto no-scrollbar pb-24 bg-white dark:bg-[#121212] transition-colors">
+            <!-- Input Section -->
+            <div class="px-5 pt-4 pb-2 shrink-0">
+                <div class="relative min-h-[120px]">
+                    <!-- FIX: pr-14 ensures text does not overlap buttons -->
+                    <textarea id="input-text" rows="1" class="w-full pr-14 bg-transparent placeholder-[#8e918f] dark:placeholder-[#555] text-2xl dark:text-[#e3e3e3] outline-none resize-none" placeholder="Enter text"></textarea>
+                    
+                    <button id="btn-paste" class="absolute top-0 right-[-8px] p-2 text-primary dark:text-primary-dark rounded-full transition-colors ripple" onclick="vibrate()">
+                        <span class="material-symbols-rounded text-2xl bg-container dark:bg-container-dark px-3 py-1 rounded-full">content_paste</span>
+                    </button>
+
+                    <button id="btn-clear" class="hidden absolute top-0 right-[-8px] p-2 text-[#747775] dark:text-[#888] transition-colors" onclick="vibrate()">
+                        <span class="material-symbols-rounded text-2xl">cancel</span>
+                    </button>
+                </div>
+                
+                <div class="flex items-center justify-between mt-2">
+                    <div class="flex gap-3">
+                        <!-- Mic button now also acts as a STOP button if listening -->
+                        <button id="btn-mic" class="w-10 h-10 rounded-full bg-surface dark:bg-[#1e1e1e] text-primary dark:text-primary-dark flex items-center justify-center ripple shadow-sm" onclick="vibrate(); toggleVoiceRecognition()">
+                            <span id="mic-icon" class="material-symbols-rounded text-xl">mic</span>
+                        </button>
+                        <button id="btn-tts-source" class="w-10 h-10 rounded-full hover:bg-surface dark:hover:bg-[#1e1e1e] text-primary dark:text-primary-dark flex items-center justify-center transition-colors" onclick="vibrate()">
+                            <span class="material-symbols-rounded text-xl">volume_up</span>
+                        </button>
+                    </div>
+                    <div id="char-count" class="text-xs text-[#747775] dark:text-[#666]">0 / 500</div>
+                </div>
+            </div>
+
+            <!-- Divider -->
+            <div class="h-[1px] bg-[#e1e3e1] dark:bg-[#333] w-full my-4 shrink-0 transition-colors"></div>
+
+            <!-- Output Section -->
+            <div id="result-container" class="px-4 flex-grow relative">
+                <!-- Empty State -->
+                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-[#c4c7c5] dark:text-[#444] pointer-events-none transition-colors">
+                    <span class="material-symbols-rounded text-7xl opacity-80 mb-2">translate</span>
+                    <p class="text-sm font-medium opacity-80">Enter text to translate</p>
+                </div>
+
+                <!-- Content -->
+                <div id="content-wrapper" class="hidden opacity-0 transition-opacity duration-300">
+                    <div id="output-card" class="bg-container dark:bg-container-dark rounded-[28px] p-4 pb-12 min-h-[110px] relative shadow-sm transition-all">
+                        <div id="skeleton-loader" class="hidden space-y-3 w-full">
+                            <div class="h-4 skeleton rounded w-3/4"></div>
+                            <div class="h-4 skeleton rounded w-full"></div>
+                        </div>
+                        
+                        <!-- The font size class is applied to the body, which affects this text via CSS selector -->
+                        <div id="output-text" class="text-onContainer dark:text-onContainer-dark font-normal break-words"></div>
+
+                        <div class="absolute bottom-1 left-3 flex gap-1 text-onContainer dark:text-onContainer-dark">
+                            <button id="btn-tts-target" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 ripple" onclick="vibrate()">
+                                <span class="material-symbols-rounded text-xl">volume_up</span>
+                            </button>
+                            <button id="btn-copy" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 ripple" onclick="vibrate()">
+                                <span class="material-symbols-rounded text-xl">content_copy</span>
+                            </button>
+                            <button id="btn-share" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 ripple" onclick="vibrate()">
+                                <span class="material-symbols-rounded text-xl">share</span>
+                            </button>
+                            <!-- BOOKMARK ICON -->
+                            <button id="btn-fav" class="w-10 h-10 rounded-full flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 ripple" onclick="vibrate()">
+                                <span id="icon-fav" class="material-symbols-rounded text-xl text-[#747775] dark:text-[#a8c7fa] transition-all">star</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dictionary Card -->
+                    <div id="dictionary-container" class="mt-6 hidden">
+                        <div class="bg-white dark:bg-[#1e1e1e] rounded-[24px] p-4 shadow-sm border border-[#e1e3e1] dark:border-[#333] transition-colors">
+
+                            <!-- DICTIONARY SKELETON LOADER (Shown when loading) -->
+                            <div id="dict-skeleton-loader" class="space-y-4 hidden">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="h-6 skeleton rounded w-1/4"></div>
+                                    <div class="h-4 skeleton rounded w-16"></div>
+                                </div>
+                                <div class="space-y-2"><div class="h-3 skeleton rounded w-24"></div><div class="h-4 skeleton rounded w-full"></div><div class="h-4 skeleton rounded w-11/12"></div></div>
+                                <div class="space-y-2"><div class="h-3 skeleton rounded w-20"></div><div class="flex gap-2"><div class="h-6 skeleton rounded-full w-20"></div><div class="h-6 skeleton rounded-full w-16"></div><div class="h-6 skeleton rounded-full w-24"></div></div></div>
+                                <div class="space-y-2"><div class="h-3 skeleton rounded w-20"></div><div class="flex gap-2"><div class="h-6 skeleton rounded-full w-16"></div><div class="h-6 skeleton rounded-full w-20"></div></div></div>
+                            </div>
+
+                            <!-- DICTIONARY ACTUAL CONTENT (Hidden initially, then shown) -->
+                            <div id="dict-actual-content" class="hidden transition-opacity duration-300">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <h2 id="dictionary-word" class="text-xl font-bold text-primary dark:text-primary-dark"></h2>
+                                    <span id="dictionary-pos" class="text-xs font-bold px-2 py-1 bg-surface dark:bg-[#333] text-[#444] dark:text-[#ccc] rounded uppercase tracking-wide"></span>
+                                </div>
+                                <div class="space-y-5">
+                                    <!-- Definitions -->
+                                    <div id="sect-def"><h3 class="text-xs font-bold text-[#747775] dark:text-[#888] uppercase mb-2">Definitions</h3><ul id="dict-definitions" class="space-y-2 text-sm text-[#1f1f1f] dark:text-[#e3e3e3]"></ul></div>
+                                    <!-- Synonyms -->
+                                    <div id="sect-syn"><h3 class="text-xs font-bold text-[#747775] dark:text-[#888] uppercase mb-2">Synonyms</h3><p id="dict-synonyms" class="flex flex-wrap gap-2 text-sm"></p></div>
+                                    <!-- Antonyms -->
+                                    <div id="sect-ant"><h3 class="text-xs font-bold text-[#747775] dark:text-[#888] uppercase mb-2">Antonyms</h3><p id="dict-antonyms" class="flex flex-wrap gap-2 text-sm"></p></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab: Saved -->
+        <div id="tab-saved" class="hidden flex-col h-full bg-white dark:bg-[#121212] overflow-y-auto pb-24 transition-colors">
+            <header class="px-6 py-6 sticky top-0 bg-white dark:bg-[#121212] z-10 border-b border-[#e1e3e1] dark:border-[#333] transition-colors">
+                <h1 class="text-3xl font-normal text-[#1f1f1f] dark:text-white">Saved</h1>
+            </header>
+            <div id="saved-list" class="p-4 space-y-3"></div>
+        </div>
+
+        <!-- Tab: Settings -->
+        <div id="tab-settings" class="hidden flex-col h-full bg-white dark:bg-[#121212] overflow-y-auto pb-24 transition-colors">
+            <header class="px-6 py-6 border-b border-[#e1e3e1] dark:border-[#333] transition-colors">
+                <h1 class="text-3xl font-normal text-[#1f1f1f] dark:text-white">Settings</h1>
+            </header>
+            <div class="p-4 space-y-6">
+                
+                <!-- Appearance -->
+                <section>
+                    <h2 class="text-sm font-bold text-primary dark:text-primary-dark uppercase mb-3 px-2">Appearance</h2>
+                    <div class="bg-surface dark:bg-[#1e1e1e] rounded-2xl p-4 flex items-center justify-between transition-colors">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-rounded text-2xl text-[#444] dark:text-[#ccc]">dark_mode</span>
+                            <span class="text-lg text-[#1f1f1f] dark:text-white">Dark Mode</span>
+                        </div>
+                        <!-- Toggle Switch -->
+                        <div class="relative inline-block w-12 h-6 align-middle select-none transition duration-200 ease-in">
+                            <input type="checkbox" name="toggle" id="theme-toggle" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer transition-all duration-300"/>
+                            <label for="theme-toggle" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 dark:bg-gray-600 cursor-pointer"></label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Text Size -->
+                <section>
+                    <h2 class="text-sm font-bold text-primary dark:text-primary-dark uppercase mb-3 px-2">Text Size</h2>
+                    <div class="bg-surface dark:bg-[#1e1e1e] rounded-2xl p-2 flex transition-colors">
+                        <button onclick="setTextSize('sm')" data-size="sm" class="settings-btn-size flex-1 py-2 rounded-xl text-sm font-medium text-[#444] dark:text-[#ccc] hover:bg-white dark:hover:bg-[#333] transition">Small</button>
+                        <button onclick="setTextSize('md')" data-size="md" class="settings-btn-size flex-1 py-2 rounded-xl text-sm font-medium text-[#444] dark:text-[#ccc] hover:bg-white dark:hover:bg-[#333] transition">Normal</button>
+                        <button onclick="setTextSize('lg')" data-size="lg" class="settings-btn-size flex-1 py-2 rounded-xl text-sm font-medium text-[#444] dark:text-[#ccc] hover:bg-white dark:hover:bg-[#333] transition">Large</button>
+                    </div>
+                </section>
+
+                <!-- Speech -->
+                <section>
+                    <h2 class="text-sm font-bold text-primary dark:text-primary-dark uppercase mb-3 px-2">Speech Speed</h2>
+                    <div class="bg-surface dark:bg-[#1e1e1e] rounded-2xl p-4 transition-colors">
+                        <div class="flex justify-between mb-2 text-sm text-[#444] dark:text-[#ccc]">
+                            <span>Slow</span><span>Fast</span>
+                        </div>
+                        <input type="range" id="tts-speed" min="0.5" max="2" step="0.25" value="1">
+                    </div>
+                </section>
+
+                <!-- Data -->
+                <section>
+                    <h2 class="text-sm font-bold text-primary dark:text-primary-dark uppercase mb-3 px-2">Data</h2>
+                    <button onclick="clearHistory()" class="w-full bg-surface dark:bg-[#1e1e1e] rounded-2xl p-4 flex items-center gap-3 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition">
+                        <span class="material-symbols-rounded">delete_forever</span>
+                        <span class="text-lg">Clear All History</span>
+                    </button>
+                </section>
+
+                <!-- About -->
+                <div class="text-center mt-8 text-xs text-gray-400">
+                    <p>Translate Pro v2.1</p>
+                    <p>Powered by Gemini API</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Nav (Fixed Height: h-20) -->
+    <nav class="fixed inset-x-0 bottom-0 h-20 bg-surface dark:bg-[#1e1e1e] border-t border-[#e1e3e1] dark:border-[#333] flex justify-around items-center z-30 py-3 transition-colors">
+        <button class="nav-item active flex flex-col items-center gap-1 w-16 group" onclick="vibrate(); switchTab('translate')">
+            <div class="w-12 h-8 rounded-full flex items-center justify-center transition-colors nav-pill">
+                <span class="material-symbols-rounded text-2xl">translate</span>
+            </div>
+            <span class="text-[10px] font-medium text-[#444746] dark:text-[#c4c7c5] group-[.active]:text-[#1f1f1f] dark:group-[.active]:text-white">Home</span>
+        </button>
+        <button class="nav-item flex flex-col items-center gap-1 w-16 group" onclick="vibrate(); switchTab('saved')">
+            <div class="w-12 h-8 rounded-full flex items-center justify-center transition-colors nav-pill">
+                <span class="material-symbols-rounded text-2xl">star</span>
+            </div>
+            <span class="text-[10px] font-medium text-[#444746] dark:text-[#c4c7c5] group-[.active]:text-[#1f1f1f] dark:group-[.active]:text-white">Saved</span>
+        </button>
+        <!-- Settings Tab Button -->
+        <button class="nav-item flex flex-col items-center gap-1 w-16 group" onclick="vibrate(); switchTab('settings')">
+            <div class="w-12 h-8 rounded-full flex items-center justify-center transition-colors nav-pill">
+                <span class="material-symbols-rounded text-2xl">settings</span>
+            </div>
+            <span class="text-[10px] font-medium text-[#444746] dark:text-[#c4c7c5] group-[.active]:text-[#1f1f1f] dark:group-[.active]:text-white">Settings</span>
+        </button>
+    </nav>
+
+    <!-- Modals & Overlays -->
+    <div id="lang-sheet-backdrop" class="fixed inset-0 bg-black/60 z-50 hidden opacity-0 transition-opacity duration-300" onclick="closeSheet()"></div>
+    <div id="lang-sheet" class="fixed bottom-0 left-0 right-0 bg-white dark:bg-[#1e1e1e] rounded-t-[28px] h-[75vh] z-50 transform translate-y-full transition-transform duration-300 shadow-2xl flex flex-col">
+        <div class="w-12 h-1 bg-[#e1e3e1] dark:bg-[#444] rounded-full mx-auto mt-3 mb-2 shrink-0"></div>
+        <div class="px-4 py-2 shrink-0">
+            <div class="bg-surface dark:bg-[#2c2c2c] rounded-full flex items-center px-4 py-3">
+                <span class="material-symbols-rounded text-[#444] dark:text-[#aaa] text-xl mr-3">search</span>
+                <input type="text" id="lang-search" placeholder="Search languages" class="bg-transparent w-full outline-none text-base text-[#1f1f1f] dark:text-white placeholder-[#8e918f] dark:placeholder-[#666]">
+            </div>
+        </div>
+        <div class="flex-1 overflow-y-auto p-2 no-scrollbar" id="lang-list"></div>
+    </div>
+
+    <!-- Live Voice Recognition Modal (Reverted to Bottom Sheet) -->
+    <!-- Backdrop has NO onclick now to prevent manual close, recognition.onend handles closure -->
+    <div id="voice-modal-backdrop" class="fixed inset-0 z-50 flex items-end justify-center bg-black/60 hidden opacity-0 modal-enter-active">
+        <div id="voice-modal" class="bg-white dark:bg-[#1e1e1e] rounded-t-[28px] w-full max-w-md max-h-[90vh] shadow-2xl flex flex-col transform translate-y-full" onclick="event.stopPropagation()">
+            
+            <!-- Microphone Button -->
+            <div class="flex justify-center items-center pt-12 pb-2 shrink-0">
+                <!-- User can click this button to STOP listening manually (re-triggers toggleVoiceRecognition) -->
+                <div id="mic-active-visual" class="relative w-16 h-16 rounded-full bg-primary dark:bg-primary-dark flex items-center justify-center transition-all duration-300 shadow-xl cursor-pointer" onclick="toggleVoiceRecognition()">
+                    <span id="modal-mic-icon" class="material-symbols-rounded text-white dark:text-[#121212] text-3xl">mic</span>
+                    <div id="mic-pulse-ring" class="absolute inset-0 border-4 border-primary dark:border-primary-dark rounded-full opacity-50 animate-ping-slow hidden"></div>
+                </div>
+            </div>
+
+            <!-- Live Transcript Area (Adjusted for better flow - placed below mic) -->
+            <!-- Use flex-none to respect content height and flow to the next element (Cancel button) -->
+            <div class="flex-none px-6 overflow-y-auto min-h-[100px] max-h-[300px] no-scrollbar pt-4">
+                <div id="live-transcript" class="text-3xl text-[#1f1f1f] dark:text-white font-normal leading-relaxed text-center min-h-[40px]">
+                    <span class="text-[#999] dark:text-[#666]">Listening...</span>
+                </div>
+            </div>
+
+            <!-- Cancel Button (FILLED NEUTRAL BUTTON) -->
+            <div class="flex-none flex justify-center py-6">
+                <button onclick="cancelVoiceRecognition()" class="px-6 py-2 rounded-full border border-[var(--md-sys-color-outline)] text-[#444746] font-medium hover:bg-[var(--md-sys-color-surface)] ripple">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 px-6 py-3 rounded-full text-sm shadow-lg opacity-0 transition-opacity duration-300 pointer-events-none z-[60] flex items-center gap-2 whitespace-nowrap font-medium transform scale-95">
+        <span>Message</span>
+    </div>
+
+    <script>
+        // API Configuration
+        const apiKey = ""; 
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+        
+        // Supported Languages
+        const LANGUAGES = {
+            "auto": "Detect Language", "af": "Afrikaans", "sq": "Albanian", "ar": "Arabic", "hy": "Armenian", "bn": "Bangla",
+            "bs": "Bosnian", "ca": "Catalan", "hr": "Croatian", "cs": "Czech", "da": "Danish", "nl": "Dutch", 
+            "en": "English", "eo": "Esperanto", "et": "Estonian", "tl": "Filipino", "fi": "Finnish", "fr": "French", 
+            "de": "German", "el": "Greek", "gu": "Gujarati", "ht": "Haitian Creole", "ha": "Hausa", "hi": "Hindi", 
+            "hu": "Hungarian", "is": "Icelandic", "id": "Indonesian", "it": "Italian", "ja": "Japanese", "jw": "Javanese", 
+            "kn": "Kannada", "km": "Khmer", "ko": "Korean", "la": "Latin", "lv": "Latvian", "mk": "Macedonian", 
+            "ms": "Malay", "ml": "Malayalam", "mr": "Marathi", "my": "Myanmar", "ne": "Nepali", "no": "Norwegian", 
+            "pl": "Polish", "pt": "Portuguese", "pa": "Punjabi", "ro": "Romanian", "ru": "Russian", "sr": "Serbian", 
+            "si": "Sinhala", "sk": "Slovak", "es": "Spanish", "su": "Sundanese", "sw": "Swahili", "sv": "Swedish", 
+            "ta": "Tamil", "te": "Telugu", "th": "Thai", "tr": "Turkish", "uk": "Ukrainian", "ur": "Urdu", 
+            "vi": "Vietnamese", "cy": "Welsh", "xh": "Xhosa", "yi": "Yiddish", "zu": "Zulu"
+        };
+
+        // Application State (Loading persisted settings)
+        const state = {
+            source: localStorage.getItem('source_lang') || 'en', 
+            target: localStorage.getItem('target_lang') || 'bn', 
+            selectType: 'source', typingTimer: null, recognition: null,
+            isBookmarked: false, currentTranslation: { original: '', translated: '' },
+            recentLangs: JSON.parse(localStorage.getItem('recent_langs') || '[]'),
+            darkMode: localStorage.getItem('theme') === 'dark',
+            ttsSpeed: parseFloat(localStorage.getItem('tts_speed') || '1'),
+            fontSize: localStorage.getItem('font_size') || 'md',
+            originalInputOnMicStart: '', // Store text before starting voice recognition
+            isListening: false,
+        };
+
+        // JSON Schema for Dictionary Structured Output
+        const DICT_SCHEMA = {
+            type: "OBJECT", properties: {
+                word: { type: "STRING" }, partOfSpeech: { type: "STRING" },
+                definitions: { type: "ARRAY", items: { type: "STRING" } },
+                synonyms: { type: "ARRAY", items: { type: "STRING" } },
+                antonyms: { type: "ARRAY", items: { type: "STRING" } }
+            }, required: ["word", "partOfSpeech", "definitions", "synonyms", "antonyms"]
+        };
+
+        // DOM Element Helper
+        const $ = id => document.getElementById(id);
+        const els = {
+            input: $('input-text'), output: $('output-text'), wrapper: $('content-wrapper'),
+            empty: $('empty-state'), skeleton: $('skeleton-loader'), outputCard: $('output-card'),
+            dictCont: $('dictionary-container'),
+            dictSkeleton: $('dict-skeleton-loader'), 
+            dictActual: $('dict-actual-content'),   
+            btnPaste: $('btn-paste'), btnClear: $('btn-clear'), btnFav: $('btn-fav'), iconFav: $('icon-fav'),
+            voiceBackdrop: $('voice-modal-backdrop'), voiceModal: $('voice-modal'), toast: $('toast'),
+            btnSwap: $('btn-swap'), swapIcon: $('swap-icon'), btnShare: $('btn-share'),
+            btnSource: $('btn-lang-source'), btnTarget: $('btn-lang-target'),
+            themeToggle: $('theme-toggle'), ttsSlider: $('tts-speed'),
+            micIcon: $('mic-icon'), modalMicIcon: $('modal-mic-icon'), micPulse: $('mic-pulse-ring'),
+            liveTranscript: $('live-transcript')
+        };
+
+        // --- Utility Functions ---
+        function vibrate() { if (navigator.vibrate) navigator.vibrate(10); }
+
+        /** Debounce function to limit the rate of function calls. */
+        function debounce(func, timeout = 300) {
+            let timer;
+            return (...args) => {
+                clearTimeout(timer);
+                timer = setTimeout(() => { func.apply(this, args); }, timeout);
+            };
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTheme(); 
+            applyFontSize();
+            updateSettingsUI(); 
+            updateLangUI(); 
+            initVoice(); 
+            checkInputState();
+            clearDict(); 
+            autoGrow(els.input);
+
+            // Debounced listener for language search
+            $('lang-search').addEventListener('input', debounce(e => {
+                renderLangList(e.target.value);
+            }, 200)); 
+        });
+
+        // --- Settings Logic ---
+        els.themeToggle.addEventListener('change', () => {
+            vibrate(); state.darkMode = els.themeToggle.checked;
+            localStorage.setItem('theme', state.darkMode ? 'dark' : 'light');
+            applyTheme();
+        });
+
+        function applyTheme() {
+            if (state.darkMode) document.documentElement.classList.add('dark');
+            else document.documentElement.classList.remove('dark');
+            els.themeToggle.checked = state.darkMode; 
+        }
+
+        function updateSettingsUI() {
+            // 1. Text Size Button Active State
+            document.querySelectorAll('.settings-btn-size').forEach(btn => {
+                btn.classList.remove('bg-white', 'dark:bg-[#333]', 'shadow-sm');
+                if (btn.getAttribute('data-size') === state.fontSize) {
+                    btn.classList.add('bg-white', 'dark:bg-[#333]', 'shadow-sm');
+                }
+            });
+            // 2. TTS Speed Slider Initial Value
+            els.ttsSlider.value = state.ttsSpeed;
+        }
+
+        window.setTextSize = (size) => {
+            vibrate(); 
+            state.fontSize = size;
+            localStorage.setItem('font_size', size);
+            applyFontSize();
+            updateSettingsUI(); // Update button styles
+        };
+
+        function applyFontSize() {
+            document.body.classList.remove('text-size-sm', 'text-size-md', 'text-size-lg');
+            document.body.classList.add(`text-size-${state.fontSize}`);
+        }
+
+        els.ttsSlider.addEventListener('input', (e) => {
+            state.ttsSpeed = parseFloat(e.target.value);
+            localStorage.setItem('tts_speed', state.ttsSpeed);
+        });
+
+        window.clearHistory = () => {
+            vibrate();
+            localStorage.setItem('trans_bookmarks', '[]');
+            renderSaved();
+            showToast("History cleared");
+        };
+
+        // --- Core Translation ---
+        els.input.addEventListener('input', (e) => {
+            const text = e.target.value;
+            autoGrow(e.target);
+            $('char-count').textContent = `${text.length} / 500`;
+            checkInputState();
+            clearTimeout(state.typingTimer);
+            if(!text.trim()) { resetUI(); return; }
+            state.typingTimer = setTimeout(() => runTranslate(text), 800);
+        });
+
+        function resetUI() {
+            els.wrapper.classList.add('hidden', 'opacity-0');
+            els.empty.classList.remove('hidden');
+            els.output.textContent = '';
+            clearDict();
+            state.currentTranslation = { original: '', translated: '' };
+            checkBookmarkStatus();
+        }
+
+        async function runTranslate(text) {
+            const trimmed = text.trim();
+            const isSingleWordForDict = trimmed.split(/\s+/).length === 1 && state.source !== 'auto'; 
+
+            // UI Setup for Loading (Main Translation)
+            els.output.textContent = '';
+            clearDict();
+            els.empty.classList.add('hidden');
+            els.wrapper.classList.remove('hidden');
+            setTimeout(() => els.wrapper.classList.remove('opacity-0'), 10);
+            
+            const currentH = els.outputCard.getBoundingClientRect().height;
+            if(currentH > 120) els.outputCard.style.height = `${currentH}px`;
+            
+            els.output.classList.add('hidden');
+            els.skeleton.classList.remove('hidden');
+            
+            const transPromise = fetchTranslation(trimmed);
+            const dictPromise = isSingleWordForDict ? fetchDict(trimmed) : Promise.resolve(null);
+            
+            // DICTIONARY SKELETON START
+            if (isSingleWordForDict) {
+                els.dictCont.classList.remove('hidden');
+                els.dictActual.classList.add('hidden'); // Hide actual content while loading
+                els.dictSkeleton.classList.remove('hidden'); // Show skeleton
+            }
+            // END DICTIONARY SKELETON START
+
+            const translated = await transPromise;
+            
+            // UI Teardown after Translation (Main Translation)
+            els.skeleton.classList.add('hidden');
+            els.output.classList.remove('hidden');
+            els.output.textContent = translated;
+            els.outputCard.style.height = 'auto'; // Release height
+
+            if (translated && translated !== "Error") {
+                state.currentTranslation = { original: trimmed, translated: translated };
+                checkBookmarkStatus();
+            }
+
+            // Handle Dictionary
+            const dictData = await dictPromise;
+            
+            // DICTIONARY SKELETON STOP
+            els.dictSkeleton.classList.add('hidden'); // Hide skeleton
+            
+            if (dictData) { 
+                els.dictActual.classList.remove('hidden'); // Show content
+                renderDict(dictData); 
+                els.dictCont.classList.remove('hidden'); 
+            } else { 
+                els.dictActual.classList.add('hidden');
+                // If translation was successful but dictionary failed (or not a single word), hide the dictionary container
+                if (translated && translated !== "Error") {
+                    els.dictCont.classList.add('hidden'); 
+                }
+            }
+        }
+
+        async function fetchTranslation(text) {
+            const src = LANGUAGES[state.source];
+            const tgt = LANGUAGES[state.target];
+            const prompt = state.source === 'auto' 
+                ? `Detect language of "${text}" and translate to ${tgt}. Return ONLY translated text.`
+                : `Translate "${text}" from ${src} to ${tgt}. Return ONLY translated text.`;
+            try {
+                const res = await fetch(apiUrl, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] }) });
+                const data = await res.json();
+                return data.candidates?.[0]?.content?.parts?.[0]?.text.trim() || "Translation Failed";
+            } catch (e) { console.error("Translation API Error:", e); return "Translation Failed"; }
+        }
+
+        // Dictionary fetch with structured output
+        async function fetchDict(word) {
+            const src = LANGUAGES[state.source];
+            const prompt = `Provide dictionary data for the word "${word}" in ${src}.`;
+            
+            try {
+                const res = await fetch(apiUrl, { 
+                    method: 'POST', 
+                    headers: {'Content-Type': 'application/json'}, 
+                    body: JSON.stringify({ 
+                        contents: [{ parts: [{ text: prompt }] }], 
+                        generationConfig: { 
+                            responseMimeType: "application/json", 
+                            responseSchema: DICT_SCHEMA 
+                        } 
+                    }) 
+                });
+                
+                const data = await res.json();
+                
+                const textPart = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!textPart) { throw new Error("No structured response text found."); }
+
+                const json = JSON.parse(textPart);
+                
+                // Basic validation for definitions
+                if (!json.word || json.definitions?.length === 0) { 
+                    throw new Error("Incomplete dictionary data or no definitions found."); 
+                }
+
+                return json;
+            } catch (e) { 
+                console.error("Dictionary lookup failed:", e);
+                return null; 
+            }
+        }
+
+        function renderDict(data) {
+            $('dictionary-word').textContent = data.word;
+            $('dictionary-pos').textContent = data.partOfSpeech;
+            
+            const renderList = (id, items, type) => {
+                const el = $(id);
+                const section = document.getElementById(`sect-${type}`);
+                
+                if (!items || items.length === 0) { 
+                    section.classList.add('hidden'); 
+                } else {
+                    section.classList.remove('hidden');
+                    if (type === 'def') {
+                        // Definitions list
+                        el.innerHTML = items.slice(0,5).map((x,i) => `<li><span class="font-bold text-primary dark:text-primary-dark mr-1">${i+1}.</span> ${x}</li>`).join('');
+                    } else {
+                        // Synonyms/Antonyms buttons (max 6)
+                        el.innerHTML = items.slice(0,6).map(x => `<span onclick="searchWord('${x.replace(/'/g, "\\'")}')" class="cursor-pointer bg-surface dark:bg-[#333] px-3 py-1 rounded-full hover:bg-primary hover:text-white dark:hover:bg-primary-dark dark:hover:text-black transition-colors">${x}</span>`).join('');
+                    }
+                }
+            };
+
+            renderList('dict-definitions', data.definitions, 'def');
+            renderList('dict-synonyms', data.synonyms, 'syn');
+            renderList('dict-antonyms', data.antonyms, 'ant');
+        }
+
+        function clearDict() { 
+            els.dictCont.classList.add('hidden'); 
+            els.dictActual.classList.add('hidden');
+            els.dictSkeleton.classList.add('hidden');
+            $('dictionary-word').textContent = ''; 
+        }
+
+        // --- Actions ---
+        window.searchWord = (word) => { els.input.value = word; autoGrow(els.input); checkInputState(); runTranslate(word); };
+        els.btnPaste.addEventListener('click', async () => { vibrate(); const text = await navigator.clipboard.readText(); if(text) { els.input.value = text; autoGrow(els.input); checkInputState(); runTranslate(text); } });
+        els.btnClear.addEventListener('click', () => { els.input.value = ''; els.input.focus(); autoGrow(els.input); checkInputState(); resetUI(); });
+        
+        $('btn-copy').addEventListener('click', () => { 
+            if(els.output.textContent) { 
+                const el = document.createElement('textarea');
+                el.value = els.output.textContent;
+                document.body.appendChild(el);
+                el.select();
+                document.execCommand('copy');
+                document.body.removeChild(el);
+                showToast("Copied"); 
+            } 
+        });
+        els.btnShare.addEventListener('click', async () => { 
+            if (navigator.share && els.output.textContent) { try { await navigator.share({ title: 'Translation', text: els.output.textContent }); } catch (err) {} } else { showToast("Share not supported"); } 
+        });
+
+        // --- Language Management (Persistence) ---
+        function updateLangUI() {
+            els.btnSource.textContent = LANGUAGES[state.source];
+            els.btnTarget.textContent = LANGUAGES[state.target];
+            if (state.source === 'auto') { els.btnSwap.disabled = true; els.btnSwap.classList.add('opacity-30'); }
+            else { els.btnSwap.disabled = false; els.btnSwap.classList.remove('opacity-30'); }
+        }
+
+        els.btnSwap.addEventListener('click', () => {
+            if(state.source === 'auto') return;
+            [state.source, state.target] = [state.target, state.source];
+            localStorage.setItem('source_lang', state.source); 
+            localStorage.setItem('target_lang', state.target); 
+            els.swapIcon.classList.toggle('rotated');
+            if(els.input.value) {
+                const temp = els.input.value;
+                els.input.value = els.output.textContent;
+                els.output.textContent = temp;
+                autoGrow(els.input);
+                runTranslate(els.input.value);
+            }
+            updateLangUI();
+        });
+
+        window.openSheet = (type) => {
+            state.selectType = type; 
+            $('lang-sheet-backdrop').classList.remove('hidden');
+            $('lang-search').value = ''; // Clear search field on open
+            setTimeout(() => { 
+                $('lang-sheet-backdrop').classList.remove('opacity-0'); 
+                $('lang-sheet').classList.remove('translate-y-full'); 
+            }, 10);
+            renderLangList();
+        };
+        window.closeSheet = () => {
+            $('lang-sheet-backdrop').classList.add('opacity-0'); $('lang-sheet').classList.add('translate-y-full');
+            setTimeout(() => $('lang-sheet-backdrop').classList.add('hidden'), 300);
+        };
+
+        function renderLangList(filter = '') {
+            const list = $('lang-list'); list.innerHTML = '';
+            
+            // Render Recent Languages (only if no filter is applied)
+            if (!filter && state.recentLangs.length > 0) {
+                const recentCodes = state.recentLangs.filter(code => LANGUAGES[code]);
+                if (recentCodes.length > 0) {
+                    const recHeader = document.createElement('div');
+                    recHeader.className = "px-4 py-2 text-xs font-bold text-gray-500 dark:text-gray-400 uppercase tracking-wider";
+                    recHeader.textContent = "Recent"; list.appendChild(recHeader);
+                    recentCodes.forEach(code => renderLangItem(code, LANGUAGES[code], list));
+                    const div = document.createElement('div'); div.className = "h-[1px] bg-gray-200 dark:bg-gray-700 my-2 mx-4"; list.appendChild(div);
+                }
+            }
+            
+            // Render All Languages
+            const filteredLangs = Object.entries(LANGUAGES).filter(([, name]) => name.toLowerCase().includes(filter.toLowerCase()));
+            filteredLangs.forEach(([code, name]) => renderLangItem(code, name, container));
+        }
+
+        function renderLangItem(code, name, container) {
+            if (state.selectType === 'target' && code === 'auto') return;
+            const activeCode = state.selectType === 'source' ? state.source : state.target;
+            const item = document.createElement('div');
+            item.className = `flex items-center justify-between p-4 rounded-xl cursor-pointer ${code === activeCode ? 'bg-container dark:bg-container-dark' : 'hover:bg-surface dark:hover:bg-[#2c2c2c]'} transition-colors`;
+            item.innerHTML = `<span class="${code === activeCode ? 'font-bold text-onContainer dark:text-onContainer-dark' : 'text-[#1f1f1f] dark:text-[#e3e3e3]'}">${name}</span>${code === activeCode ? '<span class="material-symbols-rounded text-primary dark:text-primary-dark">check</span>' : ''}`;
+            item.onclick = () => {
+                vibrate();
+                if (state.selectType === 'source') {
+                    state.source = code;
+                    localStorage.setItem('source_lang', code); 
+                } else {
+                    state.target = code;
+                    localStorage.setItem('target_lang', code); 
+                }
+                if (code !== 'auto') {
+                    state.recentLangs = [code, ...state.recentLangs.filter(c => c !== code)].slice(0, 3);
+                    localStorage.setItem('recent_langs', JSON.stringify(state.recentLangs));
+                }
+                updateLangUI(); if(els.input.value) runTranslate(els.input.value);
+                closeSheet(); 
+            };
+            container.appendChild(item);
+        }
+        
+        // --- Helpers ---
+        function checkInputState() {
+            if(els.input.value) { els.btnPaste.classList.add('hidden'); els.btnClear.classList.remove('hidden'); }
+            else { els.btnPaste.classList.remove('hidden'); els.btnClear.classList.add('hidden'); }
+        }
+        function autoGrow(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+        function showToast(msg) { const t = els.toast; t.querySelector('span').textContent = msg; t.classList.remove('opacity-0', 'scale-95'); setTimeout(() => t.classList.add('opacity-0', 'scale-95'), 3000); }
+
+        // --- Tabs ---
+        window.switchTab = (tab) => {
+            ['translate', 'saved', 'settings'].forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                if (t === tab) el.classList.remove('hidden'); 
+                if (t === tab) el.classList.add('flex'); else el.classList.add('hidden');
+            });
+            document.querySelectorAll('.nav-item').forEach((el, idx) => {
+                if (['translate', 'saved', 'settings'][idx] === tab) el.classList.add('active'); else el.classList.remove('active');
+            });
+            if(tab === 'saved') renderSaved();
+            if(tab === 'settings') updateSettingsUI(); 
+        };
+
+        // --- Bookmarks ---
+        els.btnFav.addEventListener('click', () => {
+            const { original, translated } = state.currentTranslation;
+            if(!original) return;
+            let items = JSON.parse(localStorage.getItem('trans_bookmarks') || '[]');
+            const idx = items.findIndex(i => i.original === original && i.translated === translated);
+            if (idx > -1) { items.splice(idx, 1); state.isBookmarked = false; showToast("Removed from Saved"); }
+            else { items.unshift({ id: Date.now(), original, translated, sl: state.source, tl: state.target }); state.isBookmarked = true; showToast("Saved to History"); }
+            localStorage.setItem('trans_bookmarks', JSON.stringify(items));
+            checkBookmarkStatus();
+        });
+
+        function checkBookmarkStatus() {
+            const { original, translated } = state.currentTranslation;
+            const items = JSON.parse(localStorage.getItem('trans_bookmarks') || '[]');
+            state.isBookmarked = items.some(i => i.original === original && i.translated === translated);
+            const icon = els.iconFav;
+            icon.style.fontVariationSettings = state.isBookmarked ? "'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24" : "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24";
+            icon.className = `material-symbols-rounded text-xl ${state.isBookmarked ? 'text-yellow-500' : 'text-[#747775] dark:text-[#a8c7fa]'} transition-all`;
+        }
+
+        function renderSaved() {
+            const list = $('saved-list'); const items = JSON.parse(localStorage.getItem('trans_bookmarks') || '[]');
+            if(items.length === 0) { list.innerHTML = `<div class="flex flex-col items-center justify-center mt-20 opacity-50"><span class="material-symbols-rounded text-6xl">star</span><p class="mt-2 text-sm text-[#747775] dark:text-[#888]">No saved items</p></div>`; return; }
+            list.innerHTML = items.map(i => `<div class="bg-surface dark:bg-[#1e1e1e] p-4 rounded-2xl relative transition-colors"><div class="text-xs font-bold text-primary dark:text-primary-dark uppercase mb-1">${LANGUAGES[i.sl] || i.sl} &rarr; ${LANGUAGES[i.tl] || i.tl}</div><div class="text-lg text-[#1f1f1f] dark:text-[#e3e3e3] mb-1">${i.original}</div><div class="text-[#444] dark:text-[#ccc]">${i.translated}</div><button onclick="deleteSaved(${i.id})" class="absolute top-4 right-4 text-[#747775] dark:text-[#888]"><span class="material-symbols-rounded">delete</span></button></div>`).join('');
+        }
+        window.deleteSaved = (id) => {
+            let items = JSON.parse(localStorage.getItem('trans_bookmarks') || '[]');
+            items = items.filter(i => i.id !== id); localStorage.setItem('trans_bookmarks', JSON.stringify(items)); renderSaved();
+            showToast("Item deleted");
+        }
+
+        // --- Voice Recognition Logic ---
+
+        // Function to handle the UI transition (closing the modal)
+        function closeVoiceModal() {
+            els.voiceBackdrop.classList.add('opacity-0'); 
+            els.voiceModal.classList.add('translate-y-full'); 
+            els.micPulse.classList.add('hidden'); // Ensure pulse stops
+            els.micIcon.textContent = 'mic'; // Reset main mic icon
+            
+            // Hide the backdrop fully after the transition
+            setTimeout(() => {
+                els.voiceBackdrop.classList.add('hidden');
+                state.isListening = false;
+            }, 300);
+        }
+
+        // Function called when recognition naturally ends or is aborted
+        function handleRecognitionEnd() {
+            // Check if recognition is still active (this happens immediately on error/abort)
+            if (state.recognition && state.isListening) {
+                // Since we're in onend, the recognition process has technically finished or stopped.
+                // We just need to check the result.
+            }
+            
+            closeVoiceModal(); // Close the modal immediately
+
+            const currentInput = els.input.value.trim();
+            const originalInput = state.originalInputOnMicStart.trim();
+
+            // Auto-translate logic: If the transcription resulted in *new* text.
+            if (currentInput.length > 0 && currentInput !== originalInput) {
+                // Use a small delay to ensure the UI has time to close before running the API call
+                setTimeout(() => runTranslate(currentInput), 100); 
+            } else if (currentInput.length === 0) {
+                 // If the mic session resulted in no text, clear input and reset UI.
+                els.input.value = '';
+                autoGrow(els.input);
+                checkInputState();
+                resetUI();
+            }
+        }
+        
+        function initVoice() {
+            if (!('webkitSpeechRecognition' in window)) { $('btn-mic').classList.add('hidden'); return; }
+            state.recognition = new webkitSpeechRecognition(); 
+            state.recognition.interimResults = true; // Get live, partial results
+            state.recognition.continuous = false; // <<< CRITICAL FIX: Set to FALSE for auto-translate after pause
+            
+            // Voice Recognition Start
+            state.recognition.onstart = () => { 
+                state.isListening = true;
+                state.originalInputOnMicStart = els.input.value; 
+                els.liveTranscript.innerHTML = '<span class="text-[#999] dark:text-[#666]">Listening...</span>';
+                
+                // Show modal UI
+                els.micPulse.classList.remove('hidden'); // Show pulse
+                els.micIcon.textContent = 'stop'; // Change main mic icon to stop
+                els.voiceBackdrop.classList.remove('hidden'); 
+                setTimeout(()=> {
+                    els.voiceBackdrop.classList.remove('opacity-0'); 
+                    els.voiceModal.classList.remove('translate-y-full'); 
+                }, 10);
+            };
+
+            // Voice Recognition Result (Interim and Final)
+            state.recognition.onresult = (e) => { 
+                let final_transcript = '';
+                let interim_transcript = '';
+
+                for (let i = e.resultIndex; i < e.results.length; ++i) {
+                    if (e.results[i].isFinal) {
+                        final_transcript += e.results[i][0].transcript;
+                    } else {
+                        interim_transcript += e.results[i][0].transcript;
+                    }
+                }
+                
+                // Display the live transcript with interim results dimmed
+                if (final_transcript || interim_transcript) {
+                    let display_text = final_transcript + `<span class="opacity-50">${interim_transcript}</span>`;
+                    els.liveTranscript.innerHTML = display_text;
+                }
+
+                // Update the main input field only with the final text found so far
+                if (final_transcript) {
+                    // This is key: Update input with the final text.
+                    els.input.value = final_transcript.charAt(0).toUpperCase() + final_transcript.slice(1); 
+                    autoGrow(els.input); 
+                    checkInputState(); 
+                }
+            };
+            
+            // Voice Recognition Error
+            state.recognition.onerror = (e) => {
+                console.error('Speech Recognition Error:', e.error);
+                // Errors also trigger onend, but we can log them here for clarity
+                showToast(`Voice Error: ${e.error}`);
+            };
+            
+            // Voice Recognition End (Called naturally after pause or after .abort/.stop)
+            state.recognition.onend = () => { 
+                handleRecognitionEnd(); 
+            };
+        }
+
+        // Toggles between start and stop
+        window.toggleVoiceRecognition = () => { 
+            if(!state.recognition) return;
+            vibrate();
+
+            if (state.isListening) {
+                // If currently listening, stop the recognition. This triggers onend, which handles closing and translation.
+                state.recognition.stop(); 
+            } else {
+                // If not listening, start recognition.
+                state.recognition.lang = state.source === 'auto' ? 'en-US' : state.source; 
+                state.recognition.start(); 
+            }
+        };
+
+        // Function to manually cancel voice recognition, discarding partial results
+        window.cancelVoiceRecognition = () => {
+            if (!state.recognition || !state.isListening) return;
+            vibrate();
+
+            // 1. Reset input text to the state before listening began, discarding partial transcript.
+            els.input.value = state.originalInputOnMicStart;
+            autoGrow(els.input);
+            checkInputState();
+
+            // 2. Abort recognition. This triggers the 'onend' event immediately,
+            // which then calls handleRecognitionEnd() to close the modal and reset state.
+            state.recognition.abort();
+        }
+
+        // TTS
+        function speak(txt, lang) {
+            if (!txt || !window.speechSynthesis) { showToast("Speech not available"); return; }
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(txt);
+            u.lang = lang === 'auto' ? 'en-US' : lang;
+            u.rate = state.ttsSpeed; // Using the value from settings
+            window.speechSynthesis.speak(u);
+        }
+        $('btn-tts-source').onclick = () => speak(els.input.value, state.source);
+        $('btn-tts-target').onclick = () => speak(els.output.textContent, state.target);
+
+    </script>
+</body>
+</html>
+
